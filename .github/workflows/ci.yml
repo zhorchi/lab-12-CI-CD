@@ -10,14 +10,17 @@ permissions:
   contents: write
 jobs:
   deploy:
-    runs-on: self-hosted
+    runs-on: [self-hosted, Windows]
     steps:
     - uses: actions/checkout@v4
+      with:
+        ref: main
     - name: Release through Flux
-      shell: bash
+      shell: powershell
+      env:
+        RELEASE_MODE: ${{ inputs.mode }}
       run: |
         git config user.name lab-ci
         git config user.email lab-ci@example.com
-        git checkout -B main origin/main
-        python -m pip install pyyaml
-        bash scripts/release.sh "${{ inputs.mode }}"
+        wsl.exe --exec bash scripts/release.sh "$env:RELEASE_MODE"
+        exit $LASTEXITCODE
