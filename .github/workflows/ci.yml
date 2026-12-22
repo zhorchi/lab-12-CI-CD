@@ -1,0 +1,23 @@
+name: Blue-Green CI/CD
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [normal, fail]
+        default: normal
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: self-hosted
+    steps:
+    - uses: actions/checkout@v4
+    - name: Release through Flux
+      shell: bash
+      run: |
+        git config user.name lab-ci
+        git config user.email lab-ci@example.com
+        git checkout -B main origin/main
+        python -m pip install pyyaml
+        bash scripts/release.sh "${{ inputs.mode }}"

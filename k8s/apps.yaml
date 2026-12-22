@@ -1,0 +1,99 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-blue
+spec:
+  replicas: 2
+  selector:
+    matchLabels: &id001
+      app: myapp
+      color: blue
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: app
+        image: lab12:local
+        imagePullPolicy: Never
+        env:
+        - name: COLOR
+          value: blue
+        - name: VERSION
+          value: v1
+        - name: ERROR_RATIO
+          value: '0'
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-blue
+spec:
+  selector:
+    app: myapp
+    color: blue
+  ports:
+  - port: 80
+    targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app-green
+spec:
+  replicas: 2
+  selector:
+    matchLabels: &id001
+      app: myapp
+      color: green
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - name: app
+        image: lab12:local
+        imagePullPolicy: Never
+        env:
+        - name: COLOR
+          value: green
+        - name: VERSION
+          value: v2
+        - name: ERROR_RATIO
+          value: '0'
+        ports:
+        - containerPort: 8000
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: app-green
+spec:
+  selector:
+    app: myapp
+    color: green
+  ports:
+  - port: 80
+    targetPort: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: myapp
+spec:
+  selector:
+    app: myapp
+    color: blue
+  ports:
+  - port: 80
+    targetPort: 8000
