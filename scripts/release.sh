@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(dirname "$0")/kubectl.sh"
 # Git is the source of truth; Flux applies changes automatically.
 mode=${1:-normal}
 old=$(kubectl get svc myapp -o jsonpath='{.spec.selector.color}')

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
+source "$(dirname "$0")/kubectl.sh"
 kubectl create deployment db-blue --image=postgres:16 --dry-run=client -o yaml | kubectl apply -f -
 kubectl set env deployment/db-blue POSTGRES_PASSWORD=labpass
 kubectl expose deployment db-blue --port=5432 --dry-run=client -o yaml | kubectl apply -f -
